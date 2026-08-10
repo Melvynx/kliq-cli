@@ -1,0 +1,29 @@
+{
+  "name": "kliq-cli",
+  "version": "0.1.0",
+  "description": "Manage Kliq links, attribution, analytics, and imports",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Melvynx/kliq-cli.git"
+  },
+  "homepage": "https://github.com/Melvynx/kliq-cli#readme",
+  "bugs": {
+    "url": "https://github.com/Melvynx/kliq-cli/issues"
+  },
+  "type": "module",
+  "bin": {
+    "kliq-cli": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "bun build src/index.ts --outfile dist/index.js --target bun",
+    "dev": "bun run src/index.ts"
+  },
+  "dependencies": {
+    "commander": "^13.0.0",
+    "picocolors": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.7.0"
+  }
+}
