@@ -12,8 +12,12 @@ Use `kliq-cli` to manage the organization-scoped Kliq Admin API. Always add
 ## Safety
 
 - Run `kliq-cli auth test --json` before the first operation in a session.
-- Inspect existing state before creating, updating, archiving, importing, or
-  ingesting attribution events.
+- Do not pre-check slug availability by listing links or fetching pages. The API
+  validates it: `links create` / `links create-sublink` fail with
+  `The slug "<slug>" is already used on this domain`. Just create, and pick a new
+  slug only if that error comes back.
+- Read before writing only when the command needs an existing id (`--domain-id`,
+  a parent link id, a customer id) or when updating/archiving an existing record.
 - Treat every `create`, `update`, `archive`, `lead`, and `sale` command as a
   production mutation.
 - Reuse a stable business `--idempotency-key` when retrying the same operation.
