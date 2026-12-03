@@ -25,12 +25,26 @@ eventsResource
   .description("List recently received events")
   .option("--cursor <cursor>", "Opaque pagination cursor")
   .option("--limit <n>", "Maximum results from 1 to 100", "50")
+  .option("--kind <kind>", "Only identify, event, or conversion (sales)")
+  .option("--from <YYYY-MM-DD>", "First inclusive UTC day received")
+  .option("--to <YYYY-MM-DD>", "Last inclusive UTC day received; maximum range is 367 days")
   .option("--json", "Output as JSON")
   .option("--format <fmt>", "Output format: text, json, csv, yaml")
-  .addHelpText("after", "\nExample:\n  kliq-cli events list --limit 50 --json")
-  .action(async (opts: PageOpts) => {
+  .addHelpText(
+    "after",
+    "\nExamples:\n  kliq-cli events list --limit 50 --json\n  kliq-cli events list --kind conversion --from 2026-11-01 --to 2026-11-30 --limit 100 --json",
+  )
+  .action(async (opts: PageOpts & { kind?: string; from?: string; to?: string }) => {
     try {
-      output(await client.get("/events", pageParams(opts)), opts);
+      output(
+        await client.get("/events", {
+          ...pageParams(opts),
+          ...(opts.kind && { kind: opts.kind }),
+          ...(opts.from && { dateFrom: opts.from }),
+          ...(opts.to && { dateTo: opts.to }),
+        }),
+        opts,
+      );
     } catch (error) {
       handleError(error, opts.json);
     }

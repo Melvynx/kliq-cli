@@ -50,3 +50,31 @@ addDateOptions(analyticsResource.command("link <link-id>").description("Get pare
       handleError(error, opts.json);
     }
   });
+
+interface SalesOpts extends AnalyticsOpts {
+  product?: string;
+}
+
+addDateOptions(
+  analyticsResource
+    .command("sales")
+    .description("Sales and revenue per link, optionally for one product, with unattributed sales"),
+)
+  .option("--product <item-slug>", "Only this product (metadata.itemSlug, e.g. cerveau-ia)")
+  .addHelpText(
+    "after",
+    "\nExample:\n  kliq-cli analytics sales --from 2026-11-01 --to 2026-11-30 --product cerveau-ia --json",
+  )
+  .action(async (opts: SalesOpts) => {
+    try {
+      output(
+        await client.get("/analytics/sales", {
+          ...analyticsParams(opts),
+          ...(opts.product && { itemSlug: opts.product }),
+        }),
+        opts,
+      );
+    } catch (error) {
+      handleError(error, opts.json);
+    }
+  });
