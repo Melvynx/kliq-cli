@@ -1,3 +1,4 @@
+import { writeSync } from "node:fs";
 import pc from "picocolors";
 import { globalFlags } from "./config.js";
 
@@ -34,7 +35,7 @@ function printJson(data: unknown): void {
   if (Array.isArray(data)) {
     envelope.meta = { total: data.length };
   }
-  console.log(JSON.stringify(envelope, null, 2));
+  writeStdout(`${JSON.stringify(envelope, null, 2)}\n`);
 }
 
 function printText(data: unknown, fields?: string[], noHeader?: boolean): void {
@@ -164,6 +165,23 @@ function printYaml(data: unknown, indent: number): void {
       } else {
         console.log(`${pad}${k}: ${String(v)}`);
       }
+    }
+  }
+}
+
+/**
+ * Bun leaves a large console.log to a pipe partly unflushed when the process
+ * ends (only the first 64 KB reach `| jq`). A blocking write sends it all.
+ */
+function writeStdout(text: string): void {
+  const bytes = new TextEncoder().encode(text);
+  let offset = 0;
+  while (offset < bytes.length) {
+    try {
+      offset += writeSync(1, bytes, offset);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EAGAIN") throw error;
+      Bun.sleepSync(1); // the reader is slower than us: wait for the pipe to drain
     }
   }
 }
