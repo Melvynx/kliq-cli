@@ -180,7 +180,9 @@ function writeStdout(text: string): void {
     try {
       offset += writeSync(1, bytes, offset);
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EAGAIN") throw error;
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "EPIPE") return; // the reader closed early (`| head`)
+      if (code !== "EAGAIN") throw error;
       Bun.sleepSync(1); // the reader is slower than us: wait for the pipe to drain
     }
   }
